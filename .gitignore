@@ -1,0 +1,15 @@
+__pycache__/
+node_modules/
+*.tgz
+ledger-*
+*.stdout
+run-*.log
+orch/contracts/
+orch/results/
+data/
+bin/
+docs/diagram/*.aux
+docs/diagram/*.log
+bench/out/
+bench-run.log
+.superpowers/

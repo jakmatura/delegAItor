@@ -1,0 +1,5 @@
+- The wording of the `TypeError` message is not checked, and neither is what happens with `str` subclasses.
+- Some consequences of `isalnum()` are untested: non-ASCII digits ("٣") and superscripts ("²") are kept, and "ß" stays as is because `lower()` is used instead of `casefold()`.
+- Odd lowercasing and mark cases are untested: "İ" lowercases to "i" plus U+0307, and a lone combining mark at the start of the input survives.
+- Whitespace other than tab, newline, carriage return, NBSP and space (U+2028, U+3000) is untested.
+- Nothing checks that the output is URL-safe once percent-encoded, or that very long input performs well.

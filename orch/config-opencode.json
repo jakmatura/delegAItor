@@ -1,0 +1,19 @@
+{
+  "pool": [
+    ["opencode", "opencode/deepseek-v4.1-flash-free"],
+    ["opencode", "github-copilot/mai-code-2-flash"],
+    ["opencode", "cline-pass/cline-pass/glm-5.3-flash"],
+    ["opencode", "cline-pass/cline-pass/deepseek-v4.1-flash-1017"],
+    ["opencode", "opencode/mimo-v2.6-flash-free"],
+    ["opencode", "github-copilot/gpt-6-luna"]
+  ],
+  "oracle": ["opencode", "github-copilot/claude-sonnet-5.5"],
+  "reviewer": ["opencode", "github-copilot/mai-code-2-flash"],
+  "judge": ["opencode", "github-copilot/mai-code-2-flash"],
+  "max_rounds": 3,
+  "budget_seconds": 1800,
+  "start_workers": 1,
+  "peer_min_lines": 150,
+  "max_workers": 3,
+  "stagger_seconds": 90
+}

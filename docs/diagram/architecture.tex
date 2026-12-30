@@ -1,0 +1,63 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\definecolor{exp}{HTML}{C9362C}
+\definecolor{cheap}{HTML}{2A7F62}
+\definecolor{you}{HTML}{2C5AA0}
+\definecolor{gate}{HTML}{7A4FB0}
+\tikzset{
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, text width=31mm, inner sep=3pt, font=\small, fill=white},
+  expensive/.style={box, draw=exp, fill=exp!8, thick},
+  cheapw/.style={box, draw=cheap, fill=cheap!10, thick},
+  user/.style={box, draw=you, fill=you!8, thick},
+  gatebox/.style={box, draw=gate, fill=gate!8, thick},
+  flow/.style={-{Stealth[length=2.4mm]}, thick},
+  lbl/.style={font=\scriptsize\itshape, fill=white, inner sep=1pt},
+  hidden/.style={flow, dashed, draw=exp},
+}
+\begin{document}
+\begin{tikzpicture}[node distance=9mm and 12mm]
+% row 1: planning
+\node[user] (you) {You\\[1.5pt]{\scriptsize goal, \texttt{@docs}, corrections}};
+\node[box, right=of you] (plan) {Planner\\[1.5pt]{\scriptsize Sonnet, \texttt{/opus} for harder}};
+\node[box, right=of plan] (brief) {Brief\\[1.5pt]{\scriptsize task, files, decisions}};
+\draw[flow, <->] (you) -- node[lbl, above]{chat} (plan);
+\draw[flow] (plan) -- node[lbl, above]{\texttt{/go}} (brief);
+
+% row 2: oracle exam
+\node[expensive, below=14mm of brief] (oracle) {Oracle (Opus)\\[1.5pt]{\scriptsize spec, hidden contract,\\ reference, blind spots,\\ difficulty rating}};
+\node[gatebox, left=of oracle] (valid) {Validation\\[1.5pt]{\scriptsize reference passes contract\\contract fails on baseline}};
+\node[user, left=of valid] (review) {Review pause\\[1.5pt]{\scriptsize you read the contract,\\correct it, \texttt{/approve}}};
+\draw[flow] (brief) -- (oracle);
+\draw[flow] (oracle) -- (valid);
+\draw[flow] (valid) -- (review);
+\draw[flow, <->] (you.south) -- node[lbl, left]{shows contract,\\ you answer} (you.south |- review.north);
+\draw[flow, bend left=22] (review.north east) to node[lbl, above, pos=.45]{your corrections} ($(oracle.north)+(-6mm,0)$);
+
+% row 3: staggered race of different models, gate under the oracle
+\node[cheapw, below=18mm of review] (w1) {Worker 1\\[1.5pt]{\scriptsize cheapest model, starts first}};
+\node[cheapw, below=4mm of w1] (w2) {Worker 2\\[1.5pt]{\scriptsize another model, at start if\\ medium, else after 90\,s}};
+\node[cheapw, below=4mm of w2] (w3) {Worker 3\\[1.5pt]{\scriptsize third model, if still no pass\\ (cap: 3 workers)}};
+\begin{scope}[on background layer]
+  \node[draw=cheap, dashed, rounded corners=4pt, fit=(w1)(w2)(w3), inner sep=4pt, fill=cheap!3] (race) {};
+\end{scope}
+\node[font=\scriptsize\itshape, text=cheap!70!black, anchor=south east] at ($(race.north west)+(0,0.5mm)$) {staggered race: 1 to 3 workers};
+\node[gatebox, text width=44mm] (gate) at ($(oracle.south |- w2.south)$) {Gate\\[1.5pt]{\scriptsize runs the hidden contract,\\ returns failure names only}};
+\draw[flow] (review.south) -- node[lbl, right, pos=.55]{spec only} (race.north |- review.south) -- (race.north);
+\draw[flow] (w1.east) to[out=0,in=180] (gate.west);
+\draw[flow] (w2.east) -- (gate.west);
+\draw[flow] (w3.east) to[out=0,in=180] (gate.west);
+\draw[hidden] (oracle.south) -- node[lbl, right, pos=.5]{contract never shown to workers} (gate.north);
+% federation: typed one-line reports, routed by the orchestrator, never transcripts
+\draw[flow, dashed, draw=cheap!70!black, <->] (w1.west) to[bend right=40] node[lbl, left, align=center]{\texttt{REPORT} lines only,\\ routed by orchestrator,\\ never transcripts} (w3.west);
+\draw[flow] (gate.south) |- ($(race.south)+(0,-5mm)$) -- (race.south);
+\node[lbl, anchor=south west] at ($(race.south)+(14mm,-4.5mm)$) {fail: failure names, advisor note, peer reports};
+
+% row 4: delivery
+\node[box, below=30mm of gate] (peer) {Peer review\\[1.5pt]{\scriptsize only if diff is large\\or took $>1$ round}};
+\node[expensive, left=of peer] (verdict) {Oracle verdict\\[1.5pt]{\scriptsize SHIP or FIX}};
+\node[user, left=of verdict, text width=38mm] (pr) {Draft PR\\[1.5pt]{\scriptsize spec, blind spots, verdict,\\ contract in body; asks you first}};
+\draw[flow] (gate.south) -- node[lbl, right, pos=.7]{pass} (peer.north);
+\draw[flow] (peer) -- (verdict);
+\draw[flow] (verdict) -- (pr);
+\end{tikzpicture}
+\end{document}
