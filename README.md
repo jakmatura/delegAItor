@@ -174,3 +174,7 @@ Split mode skips the review pause (per-part reviews would need part-level `revie
 The panel is a TUI session panel; there is no GUI/artifact view. Requirements and options are in
 [`.opencode/plugins/delegaitor/README.md`](.opencode/plugins/delegaitor/README.md) and
 [docs/OPENCODE.md](docs/OPENCODE.md).
+
+## License
+
+[MIT](LICENSE)

@@ -2,6 +2,7 @@
   "name": "opencode-delegaitor",
   "version": "0.1.0",
   "description": "delegAItor for OpenCode: start a run, review the hidden contract, watch the agent forum",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
